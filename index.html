@@ -32,7 +32,7 @@ del{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-c
 ins{text-decoration:none;color:#B5541B}
 a{color:inherit;text-decoration-color:#B5541B}a:hover{color:#B5541B}
 </style>
-<style>.still svg circle{fill:#fff}</style>
+<style>.still{align-items:flex-end!important;justify-content:flex-start!important;padding:14px;box-sizing:border-box}.still svg{width:36px;height:36px}.still svg circle{fill:#fff;stroke:#fff}</style>
 </head>
 <body>
 <div style="font-family: 'Inter', Arial, sans-serif; color: #171614; background: #FAF9F6; width: 100%; min-height: 100%">
@@ -129,7 +129,7 @@ a{color:inherit;text-decoration-color:#B5541B}a:hover{color:#B5541B}
 </div>
 </div>
 <script>
-document.querySelectorAll('.still[data-v]').forEach(function(el){el.style.backgroundImage='url(https://i.ytimg.com/vi/'+el.dataset.v+'/hqdefault.jpg)';});
+document.querySelectorAll('.still[data-v]').forEach(function(el){el.style.backgroundImage='url(talks/'+el.dataset.v+'.jpg)';});
 </script>
 </body>
 </html>
