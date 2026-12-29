@@ -163,7 +163,7 @@ function hiss(cut,t,v){if(!AC||S.mute||!noiseBuf)return;const s=AC.createBufferS
 const sfx={shot(){hiss(5000,.45,.5);tone(170,45,.25,.4,'triangle')},brick(){hiss(1100,.25,.4)},boom(){hiss(900,1,.8);tone(90,28,.8,.5)},hit(){tone(320,120,.16,.3,'square')},head(){tone(900,1500,.1,.25,'triangle');tone(1500,2100,.2,.2,'triangle',.09)},coin(){tone(990,1000,.07,.12,'square');tone(1320,1330,.16,.12,'square',.07)},lock(){tone(1250,1250,.07,.13,'square');tone(1250,1250,.07,.13,'square',.12)},turn(){tone(440,660,.16,.14,'triangle')},win(){[523,659,784,1047].forEach((f,i)=>tone(f,f,.25,.17,'triangle',i*.12))},lose(){[392,330,262].forEach((f,i)=>tone(f,f*.97,.35,.17,'triangle',i*.18))}};
 
 /* ---------- Scene ---------- */
-const ren=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+let ren;try{ren=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){$('rival').textContent='This browser cannot draw 3D';$('about').textContent='The game needs WebGL, which is off or missing here. Try Safari or Chrome on a phone or computer.';$('friend').disabled=true;throw e}
 ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.outputEncoding=THREE.sRGBEncoding;
 $('stage').append(ren.domElement);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.1,400);
