@@ -127,7 +127,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
    Both connect outwards to public message relays (MQTT over secure WebSocket), which works on ordinary Wi-Fi and mobile data.
    Once they meet, they also try a direct browser-to-browser link and use it whenever it is alive, because it is faster.
    Every message is the sender's whole current state with a counter, so it does not matter which way it arrives. */
-const NET=Object.assign({relays:['wss://mqtt.eclipseprojects.io/mqtt','wss://public:public@public.cloud.shiftr.io/','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'],ice:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}],direct:true},window.NET_OPTS||{});
+const NET=Object.assign({relays:['wss://public:public@public.cloud.shiftr.io/','wss://mqtt.eclipseprojects.io/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'],ice:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}],direct:true},window.NET_OPTS||{});
 const enc=new TextEncoder(),dec=new TextDecoder(),rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,'0')).join('');
 function packet(type,...parts){let n=parts.reduce((a,p)=>a+p.length,0);const head=[type];do{let b=n%128;n=n>>7;if(n)b|=128;head.push(b)}while(n);const out=new Uint8Array(head.length+parts.reduce((a,p)=>a+p.length,0));out.set(head);let o=head.length;for(const p of parts){out.set(p,o);o+=p.length}return out}
 const str=s=>{const b=enc.encode(s),o=new Uint8Array(b.length+2);o[0]=b.length>>8;o[1]=b.length&255;o.set(b,2);return o};
@@ -171,7 +171,9 @@ if(location.hash==='#check'){const box=document.createElement('pre');box.id='che
  const rows=['Connection check'],say=()=>box.textContent=rows.join('\n');say();const all=NET.relays.slice();
  Promise.all(all.concat('direct').map(async u=>{const d=u==='direct',name=d?'Direct link':'Relay '+u.split('/')[2].split('@').pop(),i=rows.push(name+': testing...')-1,cfg={relays:d?all:[u],ice:NET.ice,direct:d},code='check-'+rid(),t0=performance.now();let up=false;say();
   const ok=await new Promise(f=>{let a,b;const end=x=>{clearInterval(k);a.close();b.close();f(x)};a=duelLink(code,true,(id,p)=>{if(p.n)a.send({echo:p.n})},()=>{up=up||a.up()},cfg);b=duelLink(code,false,(id,p)=>{if(p.echo&&(!d||b.direct()))end(Math.round(performance.now()-p.echo))},()=>{},cfg);const k=setInterval(()=>{if(performance.now()-t0>20000)return end(null);a.send({hi:1});b.send({n:performance.now()})},400)});
-  rows[i]=name+': '+(ok!=null?'works, '+ok+' ms there and back':up&&!d?'connected but messages do not arrive':'not reachable');say()})).then(()=>{rows.push('Finished');say()})}
+  rows[i]=name+': '+(ok!=null?'works, '+ok+' ms there and back':up&&!d?'connected but messages do not arrive':'not reachable');say()})).then(async()=>{const i=rows.push('Duel-speed test, 20 seconds...')-1;say();const code='check-'+rid(),cfg={...NET,relays:all,direct:false};let na=0,nb=0,sa=0,sb=0,worst=0,last=0;const body='x'.repeat(160);
+  const a=duelLink(code,true,()=>{na++},()=>{},cfg),b=duelLink(code,false,()=>{const t=performance.now();if(last)worst=Math.max(worst,t-last);last=t;nb++},()=>{},cfg);await new Promise(f=>setTimeout(f,4000));na=nb=last=worst=0;
+  const k=setInterval(()=>{a.send({h:body});sa++;b.send({h:body});sb++},90);await new Promise(f=>setTimeout(f,20000));clearInterval(k);await new Promise(f=>setTimeout(f,1500));a.close();b.close();rows[i]=`Duel-speed test: ${na+nb} of ${sa+sb} messages arrived, longest gap ${Math.round(worst)} ms`;rows.push('Finished');say()})}
 }
 </script>
 <script>
@@ -453,7 +455,7 @@ function flush(l){const t=now();if(t-l.sent<45)return;const o={};if(l.dirty){o.e
  if(Object.keys(o).length){l.sent=t;l.dirty=false;put(o)}}
 /* Glue between the game and link.js */
 let wire=null,their=null,theirId='',own={},code='',phase='idle',txT=0,since=0;
-function tx(){if(!txT)txT=setTimeout(()=>{txT=0;if(wire)wire.send(own)},wire&&wire.direct()?20:55)}
+function tx(){if(!txT)txT=setTimeout(()=>{txT=0;if(wire)wire.send(own)},wire&&wire.direct()?20:85)}
 function hang(){const w=wire;wire=null;their=null;theirId='';own={};phase='idle';if(w)w.close()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&wire)wire.wake()});
 function dial(host){return duelLink(code,host,(id,p)=>{if(p.bye||p.busy){if(theirId&&id!==theirId)return;their=null;if(net&&p.bye)return lost();if(phase==='joining'&&!net){hang();lob=null;phase=p.busy?'busy':'gone';lobbyUI()}else if(lob&&lob.host&&!net)theirId='';return}
