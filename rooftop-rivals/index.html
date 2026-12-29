@@ -83,7 +83,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #stats b{display:block;font-size:30px}#stats span{font-size:14px;font-weight:500}
 .two{background:var(--sea);box-shadow:0 5px 0 #0a626c}.two:active{box-shadow:0 1px 0 #0a626c}.go:disabled{opacity:.55;cursor:default}
 .note{font-size:14px;font-weight:500;margin:16px 0 8px}#open button{width:100%;background:#fff;border:3px solid var(--sea);border-radius:14px;padding:12px;margin-top:10px;font-size:18px}
-#share input,#codeRow input{width:100%;font:700 16px Figtree,system-ui,sans-serif;color:var(--ink);background:#fff;border:3px solid #ecdcc3;border-radius:14px;padding:12px;user-select:text;-webkit-user-select:text}#share{margin-top:12px}#codeRow{display:flex;gap:8px;margin-top:16px}#join{background:var(--ink);color:#fff;border-radius:14px;padding:0 22px}
+#bigcode{font-size:84px;letter-spacing:.12em;text-indent:.12em;text-align:center;line-height:1.1;margin-top:10px;color:var(--clay);user-select:text;-webkit-user-select:text}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pair .go{font-size:21px;margin-top:8px}#codeRow{margin-top:24px}#codeRow label{display:block;margin-bottom:6px}#codeRow div{display:flex;gap:8px}#code{flex:1;font:400 32px/1 'Lilita One',Figtree,sans-serif;letter-spacing:.2em;text-indent:.2em;text-align:center;color:var(--ink);background:#fff;border:3px solid var(--sea);border-radius:14px;padding:10px;user-select:text;-webkit-user-select:text}#code::placeholder{color:#d9c9b0}#join{background:var(--sea);color:#fff;border-radius:14px;padding:0 24px;font-size:18px}
 #quit{position:fixed;left:12px;bottom:22px;height:48px;padding:0 13px;border-radius:24px;background:#2b1626d9;color:#fff;font-size:14px;z-index:4}
 .alt{width:100%;background:none;margin-top:8px;text-decoration:underline;text-underline-offset:3px}
 </style>
@@ -100,9 +100,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <section id="lobby" class="sheet hide" aria-live="polite">
  <h2 style="font-size:32px">Play a friend</h2>
  <p id="lobT" style="font-weight:500;margin:8px 0 0"></p>
- <div id="share" class="hide"><input id="link" readonly aria-label="Duel link"><button class="go two" id="send">Send link</button></div>
+ <div id="share" class="hide"><div id="bigcode" class="big" aria-label="Duel code"></div><div class="pair"><button class="go two" id="copyCode">Copy code</button><button class="go two" id="send">Send link</button></div><input id="link" type="hidden"></div>
  <button class="go" id="host">Create a duel</button>
- <div id="codeRow"><input id="code" maxlength="5" placeholder="Or type a code" aria-label="Duel code" autocapitalize="characters" autocomplete="off"><button id="join">Join</button></div>
+ <div id="codeRow"><label for="code">Have a code? Type it here</label><div><input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" autocomplete="off"><button id="join">Join</button></div></div>
  <p class="note">Both players use the same rifle and vest, so upgrades do not count.</p>
  <button class="alt" id="lobBack">Back</button>
 </section>
@@ -408,7 +408,7 @@ function flush(l){const t=now();if(t-l.sent<45)return;const o={};if(l.dirty){o.e
  if(net&&me){const at=G.mode==='attack',c=scopePos(),v=sightDir(c),k=(-LANE-c.z)/v.z,q={x:r2(me.x),c:me.crT===1?1:0,n:at?G.shots:0,a:at&&scoped>.6?[r2(c.x+v.x*k),r2(c.y+v.y*k)]:0},j=JSON.stringify(q);if(j!==l.last){l.last=j;o.s=q}}
  if(Object.keys(o).length){l.sent=t;l.dirty=false;put(o)}}
 /* Direct phone-to-phone link. The free PeerJS service only introduces the two browsers; after that they talk to each other. */
-const PRE='rooftop-rivals-duel-',ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',OPT=window.PEER_OPTS||{};
+const PRE='rooftop-rivals-duel-',OPT=window.PEER_OPTS||{};
 let peer=null,conn=null,their=null,own={},code='',phase='idle',txT=0,tryT=0,since=0;
 const myId=()=>peer&&peer.id||'me';
 function tx(){if(!txT)txT=setTimeout(()=>{txT=0;if(conn&&conn.open)try{conn.send(own)}catch(e){}},30)}
@@ -418,7 +418,7 @@ function wire(c){conn=c;c.on('open',()=>{clearTimeout(tryT);tx();lobbyUI()});
 function hang(){clearTimeout(tryT);const p=peer;peer=null;conn=null;their=null;own={};phase='idle';if(p)setTimeout(()=>p.destroy(),150)}
 function alive(p){p.on('disconnected',()=>{if(p===peer&&!p.destroyed)setTimeout(()=>{if(p===peer&&p.disconnected&&!p.destroyed&&!document.hidden)p.reconnect()},1500)})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&peer&&peer.disconnected&&!peer.destroyed)peer.reconnect()});
-function hostDuel(){hang();lob=null;phase='opening';code=Array.from({length:5},()=>ABC[Math.floor(R(ABC.length))]).join('');const p=peer=new Peer(PRE+code,OPT);alive(p);
+function hostDuel(){hang();lob=null;phase='opening';code=String(1000+Math.floor(R(9000)));const p=peer=new Peer(PRE+code,OPT);alive(p);
  p.on('open',()=>{if(p!==peer||phase!=='opening')return;phase='hosting';lob=link({g:code,host:true,opp:null});put({...CLEAR,g:code,h:1,ev:[],ack:0});lobbyUI()});
  p.on('connection',c=>{if(conn&&conn.open)return c.on('open',()=>c.close());wire(c)});
  p.on('error',e=>{if(p!==peer)return;if(e.type==='unavailable-id'&&phase==='opening')return hostDuel();if(phase==='opening'){hang();phase='error';lobbyUI()}});lobbyUI()}
@@ -428,14 +428,18 @@ function joinDuel(c){hang();lob=null;code=c;phase='joining';since=now();const p=
  p.on('open',go);p.on('error',e=>{if(p!==peer)return;if(e.type==='peer-unavailable'){clearTimeout(tryT);tryT=setTimeout(go,2500)}else if(!net&&now()-since>15000&&!conn){hang();phase='error';lobbyUI()}});lobbyUI()}
 room={peers:()=>[{peer:myId(),sameTab:true,isMe:true,kind:'viewer',presence:own},...(conn&&their?[{peer:conn.peer,sameTab:false,isMe:false,kind:'viewer',presence:their}]:[])],
  presence:async o=>{own={...own,...o};for(const k in own)if(own[k]===null)delete own[k];tx()}};
+const site=()=>(location.host+location.pathname).replace(/^www\./,'').replace(/(index\.html)?\/?$/,'');
 const url=()=>location.href.split('#')[0]+'#join-'+code;
-function lobbyUI(){$('lobT').textContent={idle:'Create a duel and send the link to your friend. They only need a browser.',opening:'Creating your duel...',hosting:'Send this link to your friend, then come back here and keep this page open. The duel starts when they open it.',joining:conn&&conn.open?'Connected. Starting...':'Looking for your friend. They need to have the game open on their screen.',error:'The connection service could not be reached. Check your internet and try again.',gone:'That duel was not found. Ask your friend for a new link.'}[phase];
- $('share').classList.toggle('hide',phase!=='hosting');if(phase==='hosting')$('link').value=url();$('host').classList.toggle('hide',phase==='hosting'||phase==='joining');$('host').disabled=phase==='opening';$('codeRow').classList.toggle('hide',/hosting|joining|opening/.test(phase))}
+function lobbyUI(){$('lobT').textContent={idle:'One of you creates a duel. The other types its code.',opening:'Creating your duel...',hosting:`Your friend opens ${site()}, taps Play a friend and types this code. Keep this page open.`,joining:conn&&conn.open?'Connected. Starting...':'Looking for duel '+code+'. Your friend needs to have the game open on their screen.',error:'The connection service could not be reached. Check your internet and try again.',gone:'No duel found with that code. Check it with your friend and try again.'}[phase];
+ $('share').classList.toggle('hide',phase!=='hosting');if(phase==='hosting'){$('link').value=url();$('bigcode').textContent=code}$('host').classList.toggle('hide',phase==='hosting'||phase==='joining');$('host').disabled=phase==='opening';$('codeRow').classList.toggle('hide',/hosting|joining|opening/.test(phase))}
 function openLobby(){wake();$('menu').classList.add('hide');$('title').classList.add('hide');$('lobby').classList.remove('hide');lobbyUI()}
 $('friend').onclick=openLobby;$('lobBack').onclick=()=>menu();$('host').onclick=()=>{wake();hostDuel()};
-$('send').onclick=async()=>{const t=$('send');try{if(navigator.share)return await navigator.share({title:'Rooftop rivals',text:'I challenge you to a rooftop duel',url:url()})}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url());t.textContent='Link copied'}catch(e){$('link').select();t.textContent='Copy the link above'}setTimeout(()=>t.textContent='Send link',2500)};
-$('join').onclick=()=>{const c=$('code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length===5){wake();joinDuel(c)}else $('lobT').textContent='The code has 5 letters or numbers.'};
-function fromLink(){const m=/^#join-([A-Za-z0-9]{5})$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.href.split('#')[0]);menu();openLobby();joinDuel(m[1].toUpperCase())}
+async function copy(b,text,done){const was=b.dataset.t||(b.dataset.t=b.textContent);try{await navigator.clipboard.writeText(text);b.textContent=done}catch(e){b.textContent='Could not copy'}setTimeout(()=>b.textContent=was,2000)}
+$('copyCode').onclick=e=>copy(e.currentTarget,code,'Code copied');
+$('send').onclick=async e=>{const b=e.currentTarget;try{if(navigator.share)return await navigator.share({title:'Rooftop rivals',text:`I challenge you to a rooftop duel. Code ${code}`,url:url()})}catch(x){if(x.name==='AbortError')return}copy(b,url(),'Link copied')};
+const tryCode=()=>{const c=$('code').value.replace(/\D/g,'');if(c.length===4){wake();$('code').blur();joinDuel(c)}else $('lobT').textContent='The code has 4 numbers.'};
+$('join').onclick=tryCode;$('code').oninput=()=>{const c=$('code').value=$('code').value.replace(/\D/g,'').slice(0,4);if(c.length===4)tryCode()};$('code').onkeydown=e=>{if(e.key==='Enter')tryCode()};
+function fromLink(){const m=/^#join-(\d{4})$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.href.split('#')[0]);menu();openLobby();joinDuel(m[1])}
 addEventListener('hashchange',fromLink);setTimeout(fromLink,0);
 function leaveNet(){if(net||lob||peer){put(CLEAR);if(conn&&conn.open)try{conn.send({bye:1})}catch(e){}hang()}net=lob=null}
 setInterval(()=>{if(document.hidden)netTick()},500);
