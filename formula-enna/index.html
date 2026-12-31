@@ -2,14 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Formula Enna</title>
 <meta name="claude:search" content="Formula Enna is a 3D open-wheel racing game for phones, for one player or up to six friends joined by a 4-digit code. Players pick one of eight Cypriot comedy teams with joke team radio in Greeklish, steer with one thumb and brake or boost with the other on street circuits in Larnaca, Limassol, Nicosia, Paphos and Ayia Napa plus real layouts of Monaco, Monza, Silverstone, Spa and Singapore. Also: grand prix racer, single-seater racing, multiplayer car racing game.">
 <meta name="description" content="Enna stripsei? Enna doumen. A Cypriot comedy racing game to play with friends.">
 <meta property="og:title" content="Formula Enna"><meta property="og:description" content="Enna stripsei? Enna doumen.">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Formula Enna">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Formula Enna"><meta name="theme-color" content="#8fd6ec">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="app.webmanifest">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@500;700;800&display=swap">
 <style>
+:root{--it:env(safe-area-inset-top,0px);--ib:env(safe-area-inset-bottom,0px);--il:env(safe-area-inset-left,0px);--ir:env(safe-area-inset-right,0px)}
 :root{--ink:#2b1626;--paper:#fff6e6;--sea:#0f8f9c;--clay:#e2412f;--sun:#ffc53d}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
@@ -24,19 +26,19 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sea);outline-of
 <body>
 <style>
 #stage{position:fixed;inset:0;touch-action:none}#stage canvas{display:block;width:100%;height:100%}
-#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 1px 3px #0008}
+#hud{position:fixed;inset:var(--it) var(--ir) max(0px,calc(var(--ib) - 14px)) var(--il);pointer-events:none;color:#fff;text-shadow:0 1px 3px #0008}
 #pos{position:absolute;left:14px;top:10px;font-size:46px}#pos small{font-size:20px}
 #lap{position:absolute;left:14px;top:60px;font-size:16px;line-height:1.35;white-space:pre-line}
 #map{position:absolute;right:10px;top:10px;width:100px;height:100px}
 #speed{position:absolute;left:50%;top:12px;transform:translateX(-50%);text-align:center;font-size:40px}#speed small{display:block;font:700 14px Figtree,sans-serif}
 #en{width:92px;height:9px;border-radius:5px;background:#0006;margin:5px auto 0;overflow:hidden}#en i{display:block;height:100%;background:var(--sun)}
 #msg{position:absolute;left:0;right:0;top:44%;text-align:center;font-size:44px;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;opacity:0;transition:opacity .2s;text-shadow:none;white-space:pre-line}
-#radio{position:absolute;left:12px;right:12px;top:176px;margin:0 auto;max-width:440px;display:grid;gap:7px;padding:9px 12px;border-radius:14px;background:#1d0f1aeb;border-left:7px solid var(--tc);text-shadow:none;font-size:18px;line-height:1.25}#radio b{display:block;font-size:13px;color:#ffd98a}#radio span{display:block}@media(orientation:landscape) and (max-height:520px){#radio{top:78px;max-width:380px}}
+#radio{position:absolute;left:12px;right:12px;top:172px;margin:0 auto;width:fit-content;max-width:min(100% - 24px,440px);padding:4px 11px 5px;border-radius:10px;background:#1d0f1a8c;border-left:4px solid var(--tc);text-shadow:0 1px 2px #000a;font-size:14.5px;font-weight:600;line-height:1.25}#radio b{color:#ffd98a;margin-right:6px}#radio>div:not(.on){display:none}@media(orientation:landscape) and (max-height:520px){#radio{top:82px;max-width:min(46%,380px)}}
 #wheel{position:absolute;left:22px;bottom:44px;width:min(44vw,200px);height:58px;border-radius:29px;background:#2b162680;border:2px solid #fff8}#wheel i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#fff}#wheel span{position:absolute;left:0;right:0;top:-26px;text-align:center;font-size:14px}
 .pad{position:fixed;border-radius:50%;color:#fff;touch-action:none;font-size:17px;border:3px solid #fff9;text-shadow:0 1px 3px #0007}
-#brake{right:18px;bottom:36px;width:108px;height:108px;background:#c9302bcc}#boost{right:104px;bottom:140px;width:78px;height:78px;background:#d99100cc;font-size:15px}
+#brake{right:calc(18px + var(--ir));bottom:calc(36px + max(0px,var(--ib) - 14px));width:108px;height:108px;background:#c9302bcc}#boost{right:calc(104px + var(--ir));bottom:calc(140px + max(0px,var(--ib) - 14px));width:78px;height:78px;background:#d99100cc;font-size:15px}
 .pad.on{filter:brightness(1.35);scale:.95}#boost.dry{opacity:.45}
-#quit,#mute{position:fixed;top:122px;height:44px;border-radius:22px;background:#2b1626b3;color:#fff;font-size:14px;padding:0 14px}#quit{right:62px}#mute{right:10px;width:44px;padding:0;display:grid;place-items:center}
+#quit,#mute{position:fixed;top:calc(122px + var(--it));height:44px;border-radius:22px;background:#2b1626b3;color:#fff;font-size:14px;padding:0 14px}#quit{right:calc(62px + var(--ir))}#mute{right:calc(10px + var(--ir));width:44px;padding:0;display:grid;place-items:center}
 .tag{position:fixed;left:0;top:0;padding:2px 8px;border-radius:9px;background:#2b1626cc;color:#fff;font-size:13px;pointer-events:none;white-space:nowrap}
 </style>
 <div id="stage" aria-label="Race view"></div>
@@ -45,8 +47,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sea);outline-of
 <button id="brake" class="pad hide">Brake</button><button id="boost" class="pad hide">Boost</button>
 <button id="quit" class="hide">Leave</button><button id="mute" class="hide" aria-label="Sound on or off"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4z" stroke-linejoin="round"/><path id="waves" fill="none" d="M15.500 9.500a4 4 0 0 1 0 5M18 7a8 8 0 0 1 0 10"/></svg></button>
 <style>
-#title{position:fixed;top:clamp(12px,3vh,46px);left:0;right:0;text-align:center;pointer-events:none;color:#fff}#title p{margin:2px 0 0;font-size:17px;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}#title h1{font-size:clamp(40px,12.5vw,80px);-webkit-text-stroke:10px var(--ink);paint-order:stroke fill}
-.sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,560px);max-height:100%;overflow-y:auto;touch-action:pan-y;padding:18px 16px 22px;background:var(--paper);border-radius:26px 26px 0 0;z-index:3}
+#title{position:fixed;top:max(clamp(12px,3vh,46px),calc(var(--it) + 4px));left:0;right:0;text-align:center;pointer-events:none;color:#fff}#title p{margin:2px 0 0;font-size:17px;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}#title h1{font-size:clamp(40px,12.5vw,80px);-webkit-text-stroke:10px var(--ink);paint-order:stroke fill}
+.sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,560px);max-height:calc(100% - var(--it));overflow-y:auto;touch-action:pan-y;padding:18px 16px calc(22px + var(--ib)*.6);background:var(--paper);border-radius:26px 26px 0 0;z-index:3}
 .sheet p{margin:8px 0 0;font-weight:500}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .trk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.trk button{background:#fff;border:3px solid transparent;border-radius:14px;padding:3px 0;font-size:13px;line-height:1.15;letter-spacing:-.02em}.trk svg{display:block;margin:0 auto 1px;width:34px;height:34px}.trk button.on{border-color:var(--ink)}
 .seg{display:flex;gap:4px;background:#ecdcc3;border-radius:14px;padding:4px}.seg button{flex:1;border-radius:11px;background:none;min-height:40px;padding:0 6px}.seg span{align-self:center;padding:0 4px 0 6px;font-size:14px}.seg button{font-size:14.5px}.seg button.on{background:var(--ink);color:#fff}
@@ -62,10 +64,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sea);outline-of
 .list{margin-top:10px;display:grid;gap:4px}.list div{display:flex;align-items:center;gap:10px;background:#fff;border-radius:11px;padding:7px 12px}.list div.me{background:#ffe3a6}.list i{width:20px;height:20px;border-radius:6px;flex:none}.list b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.list span{font-weight:500}
 .ask{background:#ffe3a6;border-radius:18px;padding:12px;margin-top:10px}.ask .pair{margin-top:8px;align-items:stretch}.ask .go{margin:0}.ask p{font-size:13px;margin:6px 0 0}.ask .alt{margin:0;min-height:36px}
 .sum{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border-radius:16px;padding:8px 14px 8px 10px;margin-top:8px}.sum svg{width:38px;height:38px;flex:none}.sum span{flex:1;min-width:0}.sum b{display:block;font-size:17px;line-height:1.2}.sum small{display:block;font-size:14px;font-weight:500}.sum i{font-style:normal;font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px}
-.car .cols,#lobby .st{display:none}#menu .car,#menu .sum{margin-top:0}#menu .car{margin-bottom:8px}#menu .pair{margin-top:10px}#menu .go{margin-top:0}#menu{padding:14px 14px 14px}#menu #hi{margin-top:4px;font-size:15px;min-height:40px}#menu #note:empty{display:none}
+.car .cols,#lobby .st{display:none}#menu .car,#menu .sum{margin-top:0}#menu .car{margin-bottom:8px}#menu .pair{margin-top:10px}#menu .go{margin-top:0}#menu{padding:14px 14px calc(14px + var(--ib)*.6)}#menu #hi{margin-top:4px;font-size:15px;min-height:40px}#menu #note:empty{display:none}
 .alt{width:100%;background:none;margin-top:6px;text-decoration:underline;text-underline-offset:3px}
 label{display:block;margin:14px 0 6px}
-@media(max-height:500px) and (orientation:landscape){.sheet{left:auto;right:0;transform:none;width:min(54%,460px);border-radius:26px 0 0 0;min-height:100%}#title{right:auto;width:max(46%,calc(100% - 460px));top:10px}#title h1{font-size:clamp(28px,5.6vw,48px);-webkit-text-stroke-width:7px}#title p{font-size:14px}}
+@media(max-height:500px) and (orientation:landscape){.sheet{left:auto;right:0;transform:none;padding-right:calc(16px + var(--ir))!important;width:min(54%,calc(460px + var(--ir)));border-radius:26px 0 0 0;min-height:100%}#title{right:auto;width:max(46%,calc(100% - 460px - var(--ir)));top:10px}#title h1{font-size:clamp(28px,5.6vw,48px);-webkit-text-stroke-width:7px}#title p{font-size:14px}}
 </style>
 <div id="title"><h1>Formula Enna</h1><p>Enna stripsei? Enna doumen.</p></div>
 <section id="menu" class="sheet"><div class="car" role="group" aria-label="Your car"></div>
@@ -293,7 +295,7 @@ const mix=(g,x0,y0,x1,y1,l)=>{const q=g.createLinearGradient(x0,y0,x1,y1);l.forE
 const lettering=(g,s,x,y,w,h,col,edge)=>{let z=h;g.textAlign='center';g.textBaseline='middle';do g.font=`${z--}px "Lilita One",Figtree,sans-serif`;while(g.measureText(s).width>w&&z>8);if(edge){g.lineJoin='round';g.lineWidth=z*.16;g.strokeStyle=edge;g.strokeText(s,x,y)}g.fillStyle=col;g.fillText(s,x,y)};
 // base = colours from nose to tail, ink = lettering, sp = sponsor on the side [big, small], n2 = sponsor by the nose; side and top draw the team's own pattern
 function livery(o){return(g,t)=>{const W=1024;for(const L of[0,1]){const oy=L*256,X=z=>(L?(z+3.1)/5.7:1-(z+3.1)/5.7)*W,Y=y=>oy+256-y/1.4*256;g.save();g.beginPath();g.rect(0,oy,W,256);g.clip();g.fillStyle=mix(g,X(-3),0,X(2.4),0,o.base);g.fillRect(0,oy,W,256);o.side(g,X,Y,L);const e=o.edge;lettering(g,o.sp[0],X(.6),Y(.505),205,40,o.ink,e);lettering(g,o.sp[1],X(.6),Y(.375),125,22,o.ink2||o.ink,e);lettering(g,String(t.no),X(.93),Y(.94),70,84,o.num||o.ink,o.nedge||e);lettering(g,o.n2,X(-1.22),Y(.5),125,24,o.ink,e);g.restore()}
- g.save();g.beginPath();g.rect(0,512,W,256);g.clip();g.fillStyle=mix(g,0,0,W,0,o.base);g.fillRect(0,512,W,256);const TX=z=>(z+3.1)/5.7*W,TY=x=>512+(.7-x)/1.4*256;o.top(g,TX,TY);g.fillStyle=o.disc;g.beginPath();g.arc(TX(-1.75),TY(0),31,0,7);g.fill();g.translate(TX(-1.75),TY(0));g.rotate(-Math.PI/2);lettering(g,String(t.no),0,3,50,52,o.dnum);g.restore();
+ g.save();g.beginPath();g.rect(0,512,W,256);g.clip();g.fillStyle=mix(g,0,0,W,0,o.base);g.fillRect(0,512,W,256);const TX=z=>(z+3.1)/5.7*W,TY=x=>512+(.7-x)/1.4*256;o.top(g,TX,TY);g.fillStyle=o.disc;g.beginPath();g.arc(TX(-1.75),TY(0),31,0,7);g.fill();g.translate(TX(-1.75),TY(0));g.rotate(Math.PI/2);lettering(g,String(t.no),0,3,50,52,o.dnum);g.restore();
  g.fillStyle=mix(g,0,768,0,1024,[[o.wing[0],0],[o.wing[1],1]]);g.fillRect(0,768,W,256);if(o.wingArt)o.wingArt(g);g.fillStyle=o.wing[2];g.fillRect(0,768,W,16);g.fillRect(0,1006,W,18);lettering(g,t.n.toUpperCase(),512,900,900,150,o.wing[2],o.wing[3])}}
 const dot=(g,x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()},poly=(g,c,p)=>{g.fillStyle=c;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()},fr=(i,k)=>i*k%1;
 const LIVERY={
@@ -628,8 +630,8 @@ function preview(){if(!T||T.n!==S.tr)buildTrack(S.tr);if(!net||mode!=='race'){co
  Each line plays once per race, never two within 12 seconds. Your own car always comes first; nearby rivals fill the quiet moments. */
 let watchT=0,radT;
 function radio(c,ev,list,alt){const r=(list||RADIO[TEAMS[c.col].id]).find(r=>r.e===ev&&!race.said[r.id]);if(!r||r.need&&!race.said[r.need])return false;const t=now(),quiet=t-race.radioT;if(quiet<(c===me?12000:15000)&&!(c===me&&/race_finish|points_finish/.test(ev)&&quiet>6000))return false;race.said[r.id]=1;race.radioT=t;
- const l=alt&&r.alt?r.alt:r.l,who=q=>q==='e'?TEAMS[c.col].n+' pit wall':TEAMS[c.col].d,put=(e,q)=>{e.children[0].textContent=who(q[0]);e.children[1].textContent=q[1]},b=$('radio');b.style.setProperty('--tc','#'+TEAMS[c.col].a.toString(16).padStart(6,'0'));put(b.children[0],r.s);put(b.children[1],l);b.children[1].style.visibility='hidden';b.classList.remove('hide');beep(1500,.05,.07);setTimeout(()=>beep(1100,.06,.07),70);clearTimeout(radT);
- radT=setTimeout(()=>{b.children[1].style.visibility='';beep(1100,.05,.07);radT=setTimeout(()=>b.classList.add('hide'),4300)},1700);return true}
+ const l=alt&&r.alt?r.alt:r.l,who=q=>q==='e'?'Pit wall':TEAMS[c.col].d.split(' ')[0],on=k=>[0,1].forEach(i=>b.children[i].classList.toggle('on',i===k)),put=(e,q)=>{e.children[0].textContent=who(q[0]);e.children[1].textContent=q[1]},b=$('radio');b.style.setProperty('--tc','#'+TEAMS[c.col].a.toString(16).padStart(6,'0'));put(b.children[0],r.s);put(b.children[1],l);on(0);b.classList.remove('hide');beep(1500,.05,.07);setTimeout(()=>beep(1100,.06,.07),70);clearTimeout(radT);
+ radT=setTimeout(()=>{on(1);beep(1100,.05,.07);radT=setTimeout(()=>b.classList.add('hide'),3000)},2300);return true}
 function watch(){const t=now(),dt=Math.min(.4,(t-watchT)/1000);if(t-watchT<120)return;watchT=t;const rt=(t-race.start)/1000,l=board0(),n=l.length,L=T.L,end=race.laps*L;
  if(rt<0){if(me&&rt>-4.8){const E=e=>radio(me,e);if(input.boost&&rt>-3.4)E('jump_start');if(rt<-3.6){E('tyre_choice');if(cars.indexOf(me)>=n/2)E('poor_qualifying')}}return}
  for(const c of[me,...l.filter(c=>c!==me)]){if(!c||c.gone||c!==me&&me&&Math.abs(ahead(me,c))>220)continue;const i=l.indexOf(c),w=c.w||(c.w={pos:i,off:0,bT:0,stop:0,last:0,skid:0}),E=(e,x)=>radio(c,e,null,x),q=at(c.p),lap=Math.floor(c.p/L),off=Math.abs(c.lat)>W+.3;
